@@ -316,7 +316,7 @@ func (g *Generator) run() (ok bool) {
 		if err != nil {
 			zap.S().Fatal("cannot compute relative dir: %s", err)
 		}
-		zap.S().Infof("File: %s, Command: %s, Result: (%s)", relPath, opts.Command(), strings.Join(cachedInfo, ", "))
+		zap.S().Debugf("File: %s, Command: %s, Result: (%s)", relPath, opts.Command(), strings.Join(cachedInfo, ", "))
 
 	}
 
