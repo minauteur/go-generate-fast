@@ -461,6 +461,36 @@ func (g *Generator) setShorthand(words []string) {
 	g.commands[command] = slices.Clip(words[2:])
 }
 
+// Prefixer prepends a string to all written data
+type Prefixer struct {
+	Indent      string
+	Out         io.Writer
+	startOfLine bool
+}
+
+func (w *Prefixer) Write(p []byte) (n int, err error) {
+	n = len(p)
+	for _, b := range p {
+		if w.startOfLine {
+			w.Out.Write([]byte(w.Indent))
+			w.startOfLine = false
+		}
+		w.Out.Write([]byte{b})
+		if b == '\n' {
+			w.startOfLine = true
+		}
+	}
+	return n, nil
+}
+
+func newPrefixer(indent string, out io.Writer) *Prefixer {
+	return &Prefixer{
+		Indent:      indent,
+		Out:         out,
+		startOfLine: true,
+	}
+}
+
 // exec runs the command specified by the argument. The first word is
 // the command name itself.
 func (g *Generator) exec(opts plugins.GenerateOpts) bool {
@@ -468,8 +498,8 @@ func (g *Generator) exec(opts plugins.GenerateOpts) bool {
 	cmd.Args[0] = opts.ExecutablePath // Overwrite with the original in case it was rewritten above.
 
 	// Standard in and out of generator should be the usual.
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
+	cmd.Stdout = newPrefixer("   ", os.Stdout)
+	cmd.Stderr = newPrefixer("   ", os.Stderr)
 	// Run the command in the package directory.
 	cmd.Dir = opts.Dir()
 	cmd.Env = str.StringList(os.Environ(), g.env)
