@@ -498,8 +498,8 @@ func (g *Generator) exec(opts plugins.GenerateOpts) bool {
 	cmd.Args[0] = opts.ExecutablePath // Overwrite with the original in case it was rewritten above.
 
 	// Standard in and out of generator should be the usual.
-	cmd.Stdout = newPrefixer("   ", os.Stdout)
-	cmd.Stderr = newPrefixer("   ", os.Stderr)
+	cmd.Stdout = newPrefixer("    ", os.Stdout)
+	cmd.Stderr = newPrefixer("    ", os.Stderr)
 	// Run the command in the package directory.
 	cmd.Dir = opts.Dir()
 	cmd.Env = str.StringList(os.Environ(), g.env)
