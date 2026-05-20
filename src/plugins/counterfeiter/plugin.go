@@ -68,6 +68,10 @@ func (p *CounterfeiterPlugin) ComputeInputOutputFiles(opts plugins.GenerateOpts)
 		ioFiles.InputFiles = append(ioFiles.InputFiles, input[1])
 	}
 
+	// Add the file itself as an input, since it affects the output even if it doesn't have any input files.
+	// This way, changes to generate.go will also trigger regeneration of the fakes, which is important since command line args can affect the output.
+	ioFiles.InputFiles = append(ioFiles.InputFiles, opts.Path)
+
 	zap.S().Debugf("counterfeiter: found %d input files and %d output patterns", len(ioFiles.InputFiles), len(ioFiles.OutputPatterns))
 	zap.S().Debugf("counterfeiter: input files: %s", strings.Join(ioFiles.InputFiles, ", "))
 	zap.S().Debugf("counterfeiter: output patterns: %s", strings.Join(ioFiles.OutputPatterns, ", "))
